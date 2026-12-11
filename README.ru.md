@@ -6,7 +6,9 @@
 
 **Поиск и проверка текстовых и структурированных записей внутри ZIP-архивов без массовой распаковки.**
 
-<img src="docs/assets/showcase/cover.webp" width="1280" alt="ZipSearch: archive, member and match">
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/romantrnt/zipsearch/blob/main/pyproject.toml) [![Install from source](https://img.shields.io/badge/install-from%20source-238636?style=flat-square&logo=github)](https://github.com/romantrnt/zipsearch#install) [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
+
+<img src="docs/assets/tui.png" alt="ZipSearch terminal: archive, search results and record details" width="900">
 
 [Установка](#установка) · [Скриншот интерфейса](docs/assets/tui.png)
 
