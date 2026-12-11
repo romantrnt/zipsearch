@@ -1,69 +1,10 @@
-<div align="center">
-
-[**English**](README.md) | [中文](README.zh-CN.md) | [Русский](README.ru.md)
-
 # ZipSearch
 
-**Search and inspect text and structured records inside ZIP archives without bulk extraction.**
+**Search ZIPs from the terminal without unpacking them first.** Browse the matching archive members and inspect a record in place.
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/romantrnt/zipsearch/blob/main/pyproject.toml) [![Install from source](https://img.shields.io/badge/install-from%20source-238636?style=flat-square&logo=github)](https://github.com/romantrnt/zipsearch#install) [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
+[**Install**](#install) · [Русский](README.ru.md) · [中文](README.zh-CN.md) · [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
 
-<img src="docs/assets/tui.png" alt="ZipSearch terminal: archive, search results and record details" width="900">
-
-[Install](#install) · [Quick start](#quick-start) · [Interface screenshot](docs/assets/tui.png)
-
-</div>
-
-## Quick install
-
-```sh
-python -m pip install git+https://github.com/romantrnt/zipsearch.git
-zipsearch search ./archives "invoice"
-```
-
-The example searches ZIP members as they are read. The PyPI project called `zipsearch` is unrelated; install this project from GitHub.
-
-
-ZipSearch is a local terminal tool for searching heterogeneous collections stored in ZIP files: exports, logs, spreadsheets, SQLite databases, and nested archives. It reads archive members directly, groups results for inspection, and applies bounded resource controls instead of requiring a permanently expanded working tree.
-
-The keyboard-first TUI keeps the archive, member, result, and record detail in one view for fast inspection.
-
-## The Four Laws
-
-These are the core design rules of ZipSearch.
-
-### 1. The archive is the source of truth
-
-The original archive collection always remains authoritative. Indexes, metadata, grouping, and caches only accelerate access; they never replace or redefine the original data.
-
-### 2. Indexing is an optimization, never admission
-
-The index is optional acceleration. Search correctness never depends on it: if it is missing, stale, damaged, or unavailable, ZipSearch safely scans the source archives instead.
-
-### 3. Python is enough
-
-ZipSearch intentionally has no runtime third-party dependencies or external services. It remains portable, offline-capable, and inspectable with the Python standard library.
-
-### 4. Search the data where it lives
-
-ZipSearch works directly with archive members. It does not require a full corpus extraction or a persistent copied working tree.
-
-## Why it exists
-
-Large archive collections are awkward to inspect by hand. Expanding every archive just to locate a value duplicates storage, costs I/O, and leaves cleanup work behind. ZipSearch discovers ZIPs, reads eligible members, and exposes the resulting records through both a command-line interface and a curses TUI.
-
-> ZipSearch does decompress data while reading it. “Without bulk extraction” means it does not expand an archive collection into a persistent directory tree. Some handlers use automatically removed temporary storage; see [Storage behavior](#storage-behavior).
-
-## At a glance
-
-| Area | What ZipSearch provides |
-| --- | --- |
-| Search | Literal, regular-expression, and normalized token-aware SMART search |
-| Entities | Deterministic phones, emails/domains, URLs, IP addresses, UUIDs, and hashes; related-occurrence navigation in the TUI |
-| Data | Text-like members, SQLite rows, XLSX rows, DOCX/PPTX/ODT text, nested ZIPs |
-| Inspection | Archive → member → result tree; detail panel; central-directory inspection |
-| Operations | Include/exclude globs, extension filters, context, root switching, export, cancellation |
-| Controls | Member/count/expanded-size/compression-ratio/nesting limits; recoverable issue reporting |
+<img src="docs/assets/tui.png" alt="ZipSearch terminal: archive members, results and record details" width="900">
 
 ## Install
 
