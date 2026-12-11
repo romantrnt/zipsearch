@@ -1,8 +1,10 @@
 # ZipSearch
 
-**Search ZIPs from the terminal without unpacking them first.** Browse the matching archive members and inspect a record in place.
+[![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/romantrnt/zipsearch/blob/main/pyproject.toml) [![Source: v6.0.0](https://img.shields.io/badge/Source-v6.0.0-18785A?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/zipsearch/tree/v6.0.0) [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
 
-[**Install**](#install) · [Русский](README.ru.md) · [中文](README.zh-CN.md) · [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
+**Search ZIPs without unpacking them first.** Use the terminal UI to go from archive to matching file to record, or use the CLI to export matches.
+
+[**Install**](#install) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
 
 <img src="docs/assets/tui.png" alt="ZipSearch terminal: archive members, results and record details" width="900">
 
@@ -59,77 +61,6 @@ zipsearch inspect evidence.zip --json
 
 Run `zipsearch search --help` for the complete CLI reference.
 
-## Architecture and indexing
-
-Every result is produced from the source archive and carries its archive, member, nested path, record locator, matching evidence, structured provenance, and execution path. The planner chooses one of three transparent paths:
-
-| Path | Operation | Correctness boundary |
-| --- | --- | --- |
-| **SCAN** | Stream eligible source members directly. | The baseline engine; no index is required. |
-| **INDEX** | Retrieve compact candidate locators, reopen only selected source member routes, and verify matches with the shared matcher. | The index never emits a result on its own. |
-| **HYBRID** | Verify fresh indexed coverage and directly scan changed, new, or otherwise uncovered archives. | Incomplete generated state cannot hide a source result. |
-
-### Optional local index
-
-Direct scanning is always available and remains the default on a fresh corpus. An index is a
-disposable SQLite candidate map, not an import of archive contents: it stores normalized terms,
-phone postings, and compact archive-local unit/line locators, but not record text. Posting segments
-use a versioned delta-varint envelope with checksum validation; singleton values stay inline until
-they appear in another archive. Indexed candidates are
-reopened from original ZIP files and verified by the same LITERAL or SMART matcher before output.
-The verifier opens only indexed archives and selected member routes; it never claims impossible
-random access inside a deflated member, which still must be decompressed to recover its record.
-
-```console
-zipsearch index build ./archives
-zipsearch index status ./archives
-zipsearch search ./archives needle --no-index
-zipsearch search ./archives 'Глеб Скрепкин +79087562342' --smart --explain
-zipsearch index update ./archives
-zipsearch index verify ./archives
-zipsearch index clean ./archives
-```
-
-The default index is `.zipsearch.sqlite` beside a directory corpus (or beside a single archive).
-Use `--index-path PATH` for another cache location, including a read-only corpus. A missing,
-schema-incompatible, or corrupt index is never trusted and falls back to direct scan. For a stale or
-BUILDING index, verified clean archive coverage can be used with direct scanning of changed/new
-archives (`HYBRID`); incomplete generated state never hides a source result.
-`index update` is resumable at archive transaction boundaries; fingerprints combine stat data with
-ZIP central-directory metadata without bulk hashing archive payloads.
-
-When an index is READY, an explainable planner still may select direct scanning. It uses candidate
-archive/member coverage rather than an opaque score: selective terms and normalized phones use
-`INDEX`; broad SMART candidates that would reopen nearly every member use `SCAN`; mixed freshness
-uses `HYBRID`. `--explain` shows
-the reason and candidate/total archive and member counts.
-
-## Search semantics
-
-| Mode | Selection rule | Ordering |
-| --- | --- | --- |
-| **LITERAL** | Each pattern is an escaped, contiguous regular-expression search. Multi-word order matters. | Archive/member/line scan order, subject to the global cap. |
-| **REGEX** | Each pattern is compiled as a Python regular expression. | Archive/member/line scan order, subject to the global cap. |
-| **SMART** | Normalized phrase, token, prefix, and phone evidence are considered for each query pattern. | Stronger evidence ranks first globally. |
-
-LITERAL is the CLI default; SMART is the TUI default. `--smart` and `--regex` are mutually exclusive. Searches are case-insensitive unless `--case-sensitive` is selected; `--ignore-case` explicitly selects the default.
-
-### SMART matching
-
-SMART normalizes Unicode with NFKC, folds case (and Russian `ё` to `е` when case-insensitive), treats punctuation as separators, and collapses whitespace. It does not use edit distance or spelling guesses.
-
-For a multi-token pattern, SMART ranks normalized phrase matches first, then records containing all tokens in any order, then safe token-prefix matches, then useful partial-token matches. A record may remain in the result set when only part of a multi-token query matched. For phone-shaped query components of at least seven digits, separators are ignored and Russian `8xxxxxxxxxx` is normalized to `7xxxxxxxxxx`.
-
-For example, `Глеб Скрепкин +79087562342` can match `Игорь Скрепкин; +7 (908) 756-23-42`. The matching evidence is `Скрепкин` and the phone number; `Глеб` remains visible in the query but is not treated as evidence.
-
-`match_type` and `score` appear in JSONL output and result-detail inspection. A score is an internal ordering signal, not a percentage or a cross-query relevance measure.
-
-### Advanced queries and grouping
-
-`--advanced` accepts one Boolean query with quoted phrases, implicit or explicit `AND`, `OR`, `NOT`, parentheses, token prefixes (`name*`), and deterministic selectors: `archive:`, `member:`, `format:`, `table:`, `sheet:`, `fields:`, `phone:`, and `email:`. Advanced expressions are source-verified and currently use direct scanning deliberately: complex Boolean and record-metadata semantics are not approximated by the candidate index.
-
-Raw occurrences are the default. `--group-by exact|phone|email|entity` is an output presentation layer: human output prints each grouped occurrence, and JSONL emits a stable `group` object containing the complete raw match objects, including archive, member, locator, provenance, and execution path.
-
 ## TUI
 
 `zipsearch tui [PATH]` opens a keyboard-first interface with an editable query line, a RESULTS pane, a DETAIL pane, and a compact status/footer area.
@@ -176,6 +107,32 @@ By default, members outside those extensions are skipped. `--extension EXT` sele
 
 Nested ZIP paths are shown with `!`, for example `outer.zip:inner.zip!records.txt:42` in CLI output.
 
+## Search semantics
+
+| Mode | Selection rule | Ordering |
+| --- | --- | --- |
+| **LITERAL** | Each pattern is an escaped, contiguous regular-expression search. Multi-word order matters. | Archive/member/line scan order, subject to the global cap. |
+| **REGEX** | Each pattern is compiled as a Python regular expression. | Archive/member/line scan order, subject to the global cap. |
+| **SMART** | Normalized phrase, token, prefix, and phone evidence are considered for each query pattern. | Stronger evidence ranks first globally. |
+
+LITERAL is the CLI default; SMART is the TUI default. `--smart` and `--regex` are mutually exclusive. Searches are case-insensitive unless `--case-sensitive` is selected; `--ignore-case` explicitly selects the default.
+
+### SMART matching
+
+SMART normalizes Unicode with NFKC, folds case (and Russian `ё` to `е` when case-insensitive), treats punctuation as separators, and collapses whitespace. It does not use edit distance or spelling guesses.
+
+For a multi-token pattern, SMART ranks normalized phrase matches first, then records containing all tokens in any order, then safe token-prefix matches, then useful partial-token matches. A record may remain in the result set when only part of a multi-token query matched. For phone-shaped query components of at least seven digits, separators are ignored and Russian `8xxxxxxxxxx` is normalized to `7xxxxxxxxxx`.
+
+For example, `Глеб Скрепкин +79087562342` can match `Игорь Скрепкин; +7 (908) 756-23-42`. The matching evidence is `Скрепкин` and the phone number; `Глеб` remains visible in the query but is not treated as evidence.
+
+`match_type` and `score` appear in JSONL output and result-detail inspection. A score is an internal ordering signal, not a percentage or a cross-query relevance measure.
+
+### Advanced queries and grouping
+
+`--advanced` accepts one Boolean query with quoted phrases, implicit or explicit `AND`, `OR`, `NOT`, parentheses, token prefixes (`name*`), and deterministic selectors: `archive:`, `member:`, `format:`, `table:`, `sheet:`, `fields:`, `phone:`, and `email:`. Advanced expressions are source-verified and currently use direct scanning deliberately: complex Boolean and record-metadata semantics are not approximated by the candidate index.
+
+Raw occurrences are the default. `--group-by exact|phone|email|entity` is an output presentation layer: human output prints each grouped occurrence, and JSONL emits a stable `group` object containing the complete raw match objects, including archive, member, locator, provenance, and execution path.
+
 ## CLI options and limits
 
 ### Common search controls
@@ -213,6 +170,51 @@ The TUI exposes equivalent settings: extensions, include/exclude globs, encoding
 Human CLI matches are written as `archive:member:line: text`; context lines use `-` and `+`. `--jsonl` emits a JSON object per match followed by one summary object. Human diagnostics and summaries are written to standard error. The TUI export command writes timestamped `.jsonl`, `.csv`, and `.txt` files in the current working directory.
 
 Malformed archives, unreadable/unsupported members, decoding or parser failures, unsafe paths, encrypted members, and limit violations are reported as recoverable issues where possible; unrelated archives continue scanning. CLI exit status is `0` without issues, `1` when recoverable issues occurred, `2` for invalid configuration, and `130` after Ctrl-C.
+
+## Architecture and indexing
+
+Every result is produced from the source archive and carries its archive, member, nested path, record locator, matching evidence, structured provenance, and execution path. The planner chooses one of three transparent paths:
+
+| Path | Operation | Correctness boundary |
+| --- | --- | --- |
+| **SCAN** | Stream eligible source members directly. | The baseline engine; no index is required. |
+| **INDEX** | Retrieve compact candidate locators, reopen only selected source member routes, and verify matches with the shared matcher. | The index never emits a result on its own. |
+| **HYBRID** | Verify fresh indexed coverage and directly scan changed, new, or otherwise uncovered archives. | Incomplete generated state cannot hide a source result. |
+
+### Optional local index
+
+Direct scanning is always available and remains the default on a fresh corpus. An index is a
+disposable SQLite candidate map, not an import of archive contents: it stores normalized terms,
+phone postings, and compact archive-local unit/line locators, but not record text. Posting segments
+use a versioned delta-varint envelope with checksum validation; singleton values stay inline until
+they appear in another archive. Indexed candidates are
+reopened from original ZIP files and verified by the same LITERAL or SMART matcher before output.
+The verifier opens only indexed archives and selected member routes; it never claims impossible
+random access inside a deflated member, which still must be decompressed to recover its record.
+
+```console
+zipsearch index build ./archives
+zipsearch index status ./archives
+zipsearch search ./archives needle --no-index
+zipsearch search ./archives 'Глеб Скрепкин +79087562342' --smart --explain
+zipsearch index update ./archives
+zipsearch index verify ./archives
+zipsearch index clean ./archives
+```
+
+The default index is `.zipsearch.sqlite` beside a directory corpus (or beside a single archive).
+Use `--index-path PATH` for another cache location, including a read-only corpus. A missing,
+schema-incompatible, or corrupt index is never trusted and falls back to direct scan. For a stale or
+BUILDING index, verified clean archive coverage can be used with direct scanning of changed/new
+archives (`HYBRID`); incomplete generated state never hides a source result.
+`index update` is resumable at archive transaction boundaries; fingerprints combine stat data with
+ZIP central-directory metadata without bulk hashing archive payloads.
+
+When an index is READY, an explainable planner still may select direct scanning. It uses candidate
+archive/member coverage rather than an opaque score: selective terms and normalized phones use
+`INDEX`; broad SMART candidates that would reopen nearly every member use `SCAN`; mixed freshness
+uses `HYBRID`. `--explain` shows
+the reason and candidate/total archive and member counts.
 
 ## Storage behavior
 
