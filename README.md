@@ -6,7 +6,9 @@
 
 **Search and inspect text and structured records inside ZIP archives without bulk extraction.**
 
-<img src="docs/assets/tui.png" alt="ZipSearch TUI showing archive search results and record details" width="900">
+<img src="docs/assets/showcase/cover.webp" width="1280" alt="ZipSearch: archive, member and match">
+
+[Install](#install) · [Quick start](#quick-start) · [Interface screenshot](docs/assets/tui.png)
 
 </div>
 

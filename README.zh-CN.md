@@ -6,7 +6,9 @@
 
 **无需批量解压，即可在 ZIP 归档中搜索和检查文本与结构化记录。**
 
-<img src="docs/assets/tui.png" alt="ZipSearch TUI，显示归档搜索结果和记录详情" width="900">
+<img src="docs/assets/showcase/cover.webp" width="1280" alt="ZipSearch: archive, member and match">
+
+[界面截图](docs/assets/tui.png)
 
 </div>
 

@@ -6,7 +6,9 @@
 
 **Поиск и проверка текстовых и структурированных записей внутри ZIP-архивов без массовой распаковки.**
 
-<img src="docs/assets/tui.png" alt="TUI ZipSearch с результатами поиска по архиву и сведениями о записи" width="900">
+<img src="docs/assets/showcase/cover.webp" width="1280" alt="ZipSearch: archive, member and match">
+
+[Установка](#установка) · [Скриншот интерфейса](docs/assets/tui.png)
 
 </div>
 
