@@ -8,14 +8,16 @@
 
 ## Install
 
-Python **3.10 or newer** is required. ZipSearch has no runtime third-party dependencies.
+Install from GitHub with **Python 3.10+** and **Git**. ZipSearch has no runtime third-party dependencies.
 
 ```console
-python -m pip install .
+python -m pip install "zipsearch @ git+https://github.com/romantrnt/zipsearch.git@v6.0.0"
 zipsearch --version
 ```
 
-For a checkout used during development:
+The PyPI package named `zipsearch` is an unrelated US ZIP-code lookup library.
+
+If you already cloned this repository, run `python -m pip install .` from its root. For development:
 
 ```console
 python -m pip install -e . pytest ruff
