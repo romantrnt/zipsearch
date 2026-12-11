@@ -14,6 +14,16 @@
 
 </div>
 
+## Quick install
+
+```sh
+python -m pip install git+https://github.com/romantrnt/zipsearch.git
+zipsearch search ./archives "invoice"
+```
+
+The example searches ZIP members as they are read. The PyPI project called `zipsearch` is unrelated; install this project from GitHub.
+
+
 ZipSearch is a local terminal tool for searching heterogeneous collections stored in ZIP files: exports, logs, spreadsheets, SQLite databases, and nested archives. It reads archive members directly, groups results for inspection, and applies bounded resource controls instead of requiring a permanently expanded working tree.
 
 The keyboard-first TUI keeps the archive, member, result, and record detail in one view for fast inspection.

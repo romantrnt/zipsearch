@@ -14,6 +14,16 @@
 
 </div>
 
+## 快速安装
+
+```sh
+python -m pip install git+https://github.com/romantrnt/zipsearch.git
+zipsearch search ./archives "invoice"
+```
+
+该命令直接检索 ZIP 内的内容，无需批量解包。PyPI 上名为 `zipsearch` 的包与本项目无关，请从 GitHub 安装。
+
+
 ZipSearch 是本地终端工具，用于检索 ZIP 文件中保存的异构数据：导出文件、日志、电子表格、SQLite 数据库和嵌套归档。它直接读取归档成员，以受控的资源使用方式提供命令行与 curses TUI 两种检查界面，而不要求先建立长期保留的解压目录树。
 
 键盘优先的 TUI 在一个视图中呈现归档、成员、结果和记录详情，便于快速检查。
