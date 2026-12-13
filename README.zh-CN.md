@@ -20,7 +20,7 @@
 ## 快速安装
 
 ```sh
-python -m pip install git+https://github.com/romantrnt/zipsearch.git
+python -m pip install "zipsearch @ git+https://github.com/romantrnt/zipsearch.git@v6.0.0"
 zipsearch search ./archives "invoice"
 ```
 
