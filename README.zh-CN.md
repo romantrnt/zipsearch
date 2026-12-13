@@ -1,6 +1,9 @@
+[English](README.md) · [Русский](README.ru.md) · [**简体中文**](README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-6B7280?style=flat-square)](LICENSE)
+
 <div align="center">
 
-[English](README.md) | [**中文**](README.zh-CN.md) | [Русский](README.ru.md)
 
 # ZipSearch
 
@@ -195,6 +198,7 @@ SMART 采用 NFKC 归一化；在忽略大小写时会折叠大小写，并将�
 | <kbd>m</kbd> | SMART → LITERAL → REGEX |
 | <kbd>c</kbd> | 切换大小写敏感 |
 | <kbd>f</kbd> | 打开过滤器和限制设置 |
+| <kbd>g</kbd> | 切换 raw/exact/phone/email/entity 分组 |
 | <kbd>x</kbd> | 查看可恢复问题 |
 | <kbd>e</kbd> | 将当前结果导出为 JSONL、CSV 和文本文件 |
 | <kbd>Ctrl-C</kbd> | 取消活动搜索 |
@@ -210,6 +214,7 @@ TUI 中以逗号分隔的查询组件会成为独立 pattern。切换根目录�
 | 文本类成员 | `.txt`, `.csv`, `.tsv`, `.log`, `.json`, `.jsonl`, `.xml`, `.html`, `.htm`, `.md`, `.rst`, `.yaml`, `.yml`, `.ini`, `.cfg`, `.conf`, `.dat`, `.tad`, `.cpy` | 按行解码和搜索 |
 | SQLite | `.db`, `.sqlite`, `.sqlite3` | 只读表行转为可搜索记录 |
 | XLSX | `.xlsx` | 工作表 XML 行和 shared strings 转为可搜索记录 |
+| Office 文本 | `.docx`, `.pptx`, `.odt` | 将主要文档、幻灯片、备注、页眉/页脚或 content XML 文本呈现为记录 |
 
 默认会跳过上述扩展名之外的成员。`--extension EXT` 可显式选择扩展名；扩展名、include 和 exclude 过滤都针对成员路径。文本解码 `auto` 先尝试 UTF-8，失败后使用 CP1251；已知编码时请传入 `--encoding CODEC`。文本初始探测中出现 NUL 字节时，成员会按二进制跳过。
 
@@ -298,6 +303,22 @@ python benchmarks/validate_realistic_dataset.py
 使用 extension/include/exclude 过滤器可避免解码无关成员。在合适的存储上，提高 `--workers` 可能有助于处理大量归档，但也会增加并发 I/O 与解压。提高大小或压缩比限制意味着你需要信任输入集合。
 
 </details>
+
+## 架构与源数据验证
+
+每个结果都来自原始归档，并带有归档、成员、嵌套路径、记录定位符、匹配证据、结构化来源和执行路径。
+
+| 路径 | 操作 | 正确性边界 |
+| --- | --- | --- |
+| **SCAN** | 直接流式读取符合条件的源成员。 | 基线引擎，无需索引。 |
+| **INDEX** | 获取紧凑候选定位符，重新打开选定成员路径，用共享匹配器验证。 | 索引不会自行生成结果。 |
+| **HYBRID** | 验证新鲜索引覆盖，并直接扫描改变、新增或未覆盖的归档。 | 不完整的生成状态不能隐藏源结果。 |
+
+TUI 中按 **g** 切换 raw、exact、phone、email、entity。分组显示出现次数；Space 或 Enter 展开或折叠原始出现项而不丢弃它们。DETAIL 保留完整原始 `matched` 查询，只把真正参与该结果的组件视为证据；选择树节点时也显示已有归档/成员元数据。状态文件位于 `$XDG_STATE_HOME/zipsearch/state.json` 或平台本地默认目录。
+
+## 安全模型
+
+处理成员前检查条目数、成员及归档声明展开大小、压缩比、不安全路径、加密和嵌套深度。解析失败、损坏成员和不可读归档被隔离，其他归档继续运行。随机访问临时副本自动删除，读取时也独立限制大小。这些措施降低恶意输入风险，不能替代操作系统隔离。
 
 ## 限制
 

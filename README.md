@@ -1,10 +1,14 @@
+[**English**](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-6B7280?style=flat-square)](LICENSE)
+
 # ZipSearch
 
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/romantrnt/zipsearch/blob/main/pyproject.toml) [![Source: v6.0.0](https://img.shields.io/badge/Source-v6.0.0-18785A?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/zipsearch/tree/v6.0.0) [![CI](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romantrnt/zipsearch/actions/workflows/ci.yml)
 
 **Search ZIPs without unpacking them first.** Use the terminal UI to go from archive to matching file to record, or use the CLI to export matches.
 
-[**Install**](#install) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
+[**Install**](#install)
 
 <img src="docs/assets/tui.png" alt="ZipSearch terminal: archive members, results and record details" width="900">
 
